@@ -53,9 +53,7 @@ test('MCP tools validate, lint, heal, sanitize, diff, and generate payloads', as
           position: [0, 0],
           parameters: {
             headers: {
-              parameter: [
-                { name: 'Authorization', value: 'Bearer xoxb-dummyslack' }
-              ]
+              parameter: [{ name: 'Authorization', value: 'Bearer xoxb-dummyslack' }]
             }
           }
         }

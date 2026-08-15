@@ -26,9 +26,7 @@ function buildAnalysisFixture(): N8nWorkflow {
           ignoreResponseCode: true,
           pagination: true,
           headers: {
-            parameter: [
-              { name: 'Authorization', value: 'Bearer xoxb-dummyslack' }
-            ]
+            parameter: [{ name: 'Authorization', value: 'Bearer xoxb-dummyslack' }]
           }
         }
       },
