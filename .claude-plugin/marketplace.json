@@ -6,8 +6,8 @@
     {
       "name": "flowforge-n8n",
       "source": ".",
-      "description": "Generate, validate, sanitize, document, score, diagram, and scaffold n8n workflow JSON from Claude Code",
-      "version": "0.1.0",
+      "description": "Generate, validate, analyze, test, sanitize, document, score, and review n8n workflow JSON from Claude Code",
+      "version": "0.2.0",
       "author": "FlowForge n8n Maintainers"
     }
   ]

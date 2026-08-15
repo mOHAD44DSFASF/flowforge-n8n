@@ -2,40 +2,91 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  quality:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout Codebase
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-    - name: Install pnpm
-      uses: pnpm/action-setup@v3
-      with:
-        version: 10
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 20
-        cache: 'pnpm'
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: pnpm
 
-    - name: Install Dependencies
-      run: pnpm install --frozen-lockfile
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-    - name: Run Quality Linters
-      run: pnpm lint
+      - name: Check formatting
+        run: pnpm format:check
 
-    - name: Run Type Check
-      run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
 
-    - name: Run Test Suites
-      run: pnpm test
+      - name: Typecheck
+        run: pnpm typecheck
 
-    - name: Execute Build Compilation
-      run: pnpm build
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Verify package contents
+        run: pnpm package:check
+
+      - name: Smoke-test reusable Action runner
+        shell: bash
+        env:
+          FLOWFORGE_ACTION_PATH: tests/fixtures/valid-workflow.json
+          FLOWFORGE_ACTION_FAIL_ON: error
+          FLOWFORGE_ACTION_OFFLINE: 'true'
+          FLOWFORGE_ACTION_FORMAT: sarif
+          FLOWFORGE_ACTION_REPORT: tmp/action-smoke.sarif
+        run: |
+          FLOWFORGE_ACTION_CLI="$PWD/dist/cli.js" node scripts/run-action.mjs
+
+      - name: Smoke-test packaged commands
+        shell: bash
+        run: |
+          node dist/cli.js --version
+          node dist/cli.js --help >/dev/null
+          node dist/cli.js validate tests/fixtures/valid-workflow.json --json >/dev/null
+          node dist/cli.js analyze tests/fixtures/valid-workflow.json --format sarif --out tmp/flowforge.sarif --fail-on error
+          node dist/cli.js test tests/fixtures/v2/regression-mock.flowforge.test.json --reporter json >/dev/null
+          node dist/cli.js eval tests/fixtures/v2/basic.flowforge.eval.json --reporter json >/dev/null
+          node dist/cli.js mcp --help >/dev/null
+          FLOWFORGE_OFFLINE=1 node dist/cli.js ci . --json >/dev/null
+
+  docker:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker CLI image
+        run: docker build --tag flowforge-n8n:ci .
+
+      - name: Smoke-test Docker CLI image
+        run: |
+          docker run --rm flowforge-n8n:ci --version
+          docker run --rm --volume "$PWD/tests/fixtures:/workspace:ro" flowforge-n8n:ci validate /workspace/valid-workflow.json --json >/dev/null

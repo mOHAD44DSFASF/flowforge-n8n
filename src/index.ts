@@ -1,6 +1,6 @@
 // Library export entry point for @flowforge-n8n/cli
 
-export const VERSION = '0.2.0';
+export { VERSION } from './version.js';
 export { N8nWorkflowSchema } from './core/workflowSchema.js';
 export type { Finding, FindingFix, FindingCategory, FindingSeverity } from './core/findings.js';
 export {
@@ -92,5 +92,7 @@ export type {
 export { renderEvalJson, renderEvalTty, runEval } from './eval/runner.js';
 export type { OfflineCiResult } from './ci/offlineCi.js';
 export { runOfflineCi } from './ci/offlineCi.js';
+export type { SarifLog, SarifOptions } from './reporting/sarif.js';
+export { findingsToSarif } from './reporting/sarif.js';
 export type { LiveN8nClientOptions, LiveN8nStatus } from './live/n8nClient.js';
 export { checkLiveN8n, LiveN8nClient, LiveN8nConfigError } from './live/n8nClient.js';

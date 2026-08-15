@@ -1,0 +1,25 @@
+name: FlowForge n8n
+
+on:
+  pull_request:
+    paths:
+      - 'workflows/**/*.json'
+  push:
+    branches: [main]
+    paths:
+      - 'workflows/**/*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  assure-workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: mOHAD44DSFASF/flowforge-n8n@v0.2.0
+        with:
+          path: workflows/
+          fail-on: warning
+          output-format: json
+          report-path: flowforge-results.json

@@ -1,10 +1,16 @@
-# Pull Request Template
+## Summary
 
-## Description
-Provide a summary of the changes introduced by this PR.
+Describe the user-visible change and why it is needed.
 
-## Checks
-*   [ ] I have executed `pnpm test` locally and all tests passed.
-*   [ ] I have executed `pnpm lint` locally and formatting checks passed.
-*   [ ] No credentials or private API keys are checked in.
-*   [ ] This PR aligns with specifications defined in `SPEC.md`.
+## Verification
+
+List the commands you ran and their real results. Explain any check that was not run.
+
+## Checklist
+
+- [ ] Formatting, lint, typecheck, tests, and build pass.
+- [ ] Tests cover new or changed behavior.
+- [ ] Documentation and schemas are updated where needed.
+- [ ] Backwards compatibility and migration impact were considered.
+- [ ] No credentials, private workflow data, generated reports, or local configuration are included.
+- [ ] Security-sensitive details are being handled through the private process in `SECURITY.md`.

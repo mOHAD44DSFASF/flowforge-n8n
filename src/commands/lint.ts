@@ -1,7 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { parseWorkflowFile } from '../core/workflowParser.js';
 import { lintWorkflow, lintWorkflowFindings } from '../core/workflowLinter.js';
 import { FindingSeverity, hasFailingFindings, isFindingSeverity } from '../core/findings.js';
 import { loadConfig } from '../core/config.js';
+import { findingsToSarif } from '../reporting/sarif.js';
+
+type AnalysisFormat = 'tty' | 'json' | 'sarif';
 
 export function executeLint(
   filePath: string,
@@ -50,15 +55,33 @@ export function executeLint(
 
 export function executeAnalyze(
   filePath: string,
-  options: { json?: boolean; failOn?: FindingSeverity; severity?: FindingSeverity }
+  options: {
+    json?: boolean;
+    failOn?: FindingSeverity;
+    severity?: FindingSeverity;
+    format?: AnalysisFormat;
+    out?: string;
+  }
 ) {
+  const format = parseFormatOption(options.json ? 'json' : options.format);
   const parseResult = parseWorkflowFile(filePath);
 
   if (!parseResult.success) {
-    if (options.json) {
-      console.log(
-        JSON.stringify({ isValid: false, findings: [{ message: parseResult.error }] }, null, 2)
+    const findings = [
+      {
+        code: 'SCHEMA-PARSE-ERROR',
+        severity: 'error' as const,
+        category: 'schema' as const,
+        message: parseResult.error ?? 'Workflow JSON could not be parsed.'
+      }
+    ];
+    if (format === 'sarif') {
+      writeOutput(
+        JSON.stringify(findingsToSarif(findings, { artifactPath: filePath }), null, 2),
+        options.out
       );
+    } else if (format === 'json') {
+      writeOutput(JSON.stringify({ isValid: false, findings }, null, 2), options.out);
     } else {
       console.error(`\x1b[31m[ERROR] Error parsing workflow file:\x1b[0m ${parseResult.error}`);
     }
@@ -79,8 +102,13 @@ export function executeAnalyze(
     }
   };
 
-  if (options.json) {
-    console.log(JSON.stringify(report, null, 2));
+  if (format === 'sarif') {
+    writeOutput(
+      JSON.stringify(findingsToSarif(findings, { artifactPath: filePath }), null, 2),
+      options.out
+    );
+  } else if (format === 'json') {
+    writeOutput(JSON.stringify(report, null, 2), options.out);
   } else {
     console.log(`\nAnalysis: ${filePath}`);
     console.log('='.repeat(40));
@@ -101,6 +129,22 @@ export function executeAnalyze(
   }
 
   process.exit(hasFailingFindings(findings, failOn) ? 1 : 0);
+}
+
+function parseFormatOption(value: unknown): AnalysisFormat {
+  if (value === undefined) return 'tty';
+  if (value === 'tty' || value === 'json' || value === 'sarif') return value;
+  console.error(`\x1b[31m[ERROR]\x1b[0m --format must be one of: tty, json, sarif`);
+  process.exit(1);
+}
+
+function writeOutput(content: string, outputPath?: string): void {
+  if (outputPath) {
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    fs.writeFileSync(outputPath, `${content}\n`);
+    return;
+  }
+  console.log(content);
 }
 
 function parseSeverityOption(value: unknown, flagName: string): FindingSeverity | undefined {

@@ -123,9 +123,7 @@ test('offline CI ignores repository fixtures and templates when scanning workflo
           parameters: {
             url: 'https://api.example.test',
             headers: {
-              parameter: [
-                { name: 'Authorization', value: 'Bearer xoxb-dummyslack' }
-              ]
+              parameter: [{ name: 'Authorization', value: 'Bearer xoxb-dummyslack' }]
             }
           }
         }

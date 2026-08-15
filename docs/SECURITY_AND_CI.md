@@ -20,6 +20,10 @@ The preset:
 
 Live flags are guarded by `assertOnline()` and fail when offline mode is active.
 
+## SARIF and Code Scanning
+
+`flowforge analyze workflow.json --format sarif --out flowforge-results.sarif` converts the same local findings into SARIF 2.1.0. Uploading that report to GitHub Code Scanning is optional and requires `security-events: write`; standard FlowForge CI requires only repository read access. See `.github/examples/flowforge-code-scanning.yml`.
+
 ## Catalog Pinning
 
 The bundled catalog snapshot records the n8n source version in `src/catalog/data/catalog.json`. CI uses that snapshot, so validation remains deterministic without network access.

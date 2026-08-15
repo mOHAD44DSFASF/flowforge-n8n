@@ -2,6 +2,10 @@ name: Feature Request
 description: Propose a new feature for FlowForge n8n.
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the workflow assurance problem first. Please do not include private workflows or credentials.
   - type: textarea
     id: describe
     attributes:
@@ -23,3 +27,17 @@ body:
       placeholder: Any alternative solutions you've considered.
     validations:
       required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Validation and analysis
+        - Regression testing and evals
+        - CLI and reports
+        - GitHub Action and CI
+        - MCP and editor integration
+        - Templates and documentation
+        - Packaging and distribution
+    validations:
+      required: true

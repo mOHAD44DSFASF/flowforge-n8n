@@ -6,10 +6,10 @@
 - Versioned bundled node catalog with semantic validation and reproducible update script.
 - Deterministic workflow regression runner with mocks, snapshots, reports, and live-mode guard.
 - Static analysis engine for security, reliability, cost, maintainability, and AI workflow risks.
-- Semantic diff, review reports, eval replay, offline CI, and GitHub Action smoke workflow.
+- Semantic diff, review reports, eval replay, offline CI, reusable GitHub Action, and SARIF reporting.
 - Focused MCP server for assurance tools.
 - Safe local healing loop with evidence reports and no production mutation.
-- Release documentation for architecture, MCP, CI/security, Git integration, roadmap, and v0.2 notes.
+- npm, Docker, and release documentation for architecture, MCP, CI/security, Git integration, roadmap, and v0.2 notes.
 
 ## Deferred
 

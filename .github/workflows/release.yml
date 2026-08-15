@@ -5,42 +5,65 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+  id-token: write
+
 jobs:
   publish:
+    if: github.repository == 'mOHAD44DSFASF/flowforge-n8n'
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
+      - name: Checkout release tag
+        uses: actions/checkout@v6
 
-    - name: Install pnpm
-      uses: pnpm/action-setup@v3
-      with:
-        version: 10
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
 
-    - name: Setup Node
-      uses: actions/setup-node@v4
-      with:
-        node-version: 20
-        registry-url: 'https://registry.npmjs.org'
-        cache: 'pnpm'
+      - name: Set up release Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
 
-    - name: Install Dependencies
-      run: pnpm install --frozen-lockfile
+      - name: Verify tag matches package version
+        run: |
+          node -e "const version=require('./package.json').version; if (process.env.GITHUB_REF_NAME !== 'v' + version) { console.error('Tag ' + process.env.GITHUB_REF_NAME + ' does not match package version ' + version); process.exit(1); }"
 
-    - name: Run Quality Linters
-      run: pnpm lint
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-    - name: Run Type Check
-      run: pnpm typecheck
+      - name: Check formatting
+        run: pnpm format:check
 
-    - name: Run Test Suites
-      run: pnpm test
+      - name: Lint
+        run: pnpm lint
 
-    - name: Build Bundles
-      run: pnpm build
+      - name: Typecheck
+        run: pnpm typecheck
 
-    # Exclude publishing stub credentials to NPM
-    # - name: Publish to NPM
-    #   run: pnpm publish --no-git-checks
-    #   env:
-    #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Verify package contents
+        run: pnpm package:check
+
+      - name: Smoke-test CLI
+        run: |
+          node dist/cli.js --version
+          node dist/cli.js validate tests/fixtures/valid-workflow.json --json >/dev/null
+          node dist/cli.js analyze tests/fixtures/valid-workflow.json --format sarif --out flowforge-results.sarif --fail-on error
+
+      - name: Publish package with npm trusted publishing
+        run: npm publish --access public
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "FlowForge n8n $GITHUB_REF_NAME" --notes-file docs/releases/v0.2.0.md

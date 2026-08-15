@@ -5,7 +5,6 @@
 </p>
 
 <p align="center">
-  <!-- Truthful Badges (No npm badge until published) -->
   <a href="https://github.com/mOHAD44DSFASF/flowforge-n8n/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mOHAD44DSFASF/flowforge-n8n/ci.yml?branch=main&style=flat-square" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/mOHAD44DSFASF/flowforge-n8n.svg?style=flat-square" alt="MIT License"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D%2020-blue.svg?style=flat-square" alt="Node.js 20+"></a>
@@ -14,7 +13,7 @@
   <a href="https://code.claude.com"><img src="https://img.shields.io/badge/Claude%20Code-Plugin-purple.svg?style=flat-square" alt="Claude Code Plugin"></a>
 </p>
 
-**FlowForge n8n** is a local-first assurance layer for n8n workflow JSON: deterministic validation against bundled node metadata, static security/reliability/cost analysis, regression testing, snapshots, self-healing, semantic review, offline CI, and MCP tools.
+**FlowForge n8n** catches structural, security, reliability, and regression problems in n8n workflow JSON before deployment. It runs locally, produces deterministic findings, and does not require access to your n8n instance for its standard checks.
 
 ---
 
@@ -28,6 +27,74 @@ Generate in n8n or n8n-mcp → validate → analyze → test → heal → review
 ## 🔍 What is FlowForge n8n?
 
 FlowForge n8n helps automation engineers and Claude Code users turn existing n8n workflows into review-ready, CI-ready artifacts. It does not compete with n8n-mcp on exhaustive node search or generation; use n8n-mcp to build workflows and FlowForge to prove they are structurally valid, semantically plausible, tested, sanitized, and safe to review.
+
+---
+
+## Quick Start
+
+Node.js 20 or newer is required. Run directly with `npx`—no repository clone or global install is needed:
+
+```bash
+npx @flowforge-n8n/cli validate workflow.json
+npx @flowforge-n8n/cli analyze workflow.json --fail-on error
+```
+
+Example output:
+
+```text
+Analysis: workflow.json
+========================================
+  - [SEC-HTTP-NO-TLS] HTTP Request uses an unencrypted endpoint. [Node: Fetch Orders]
+  - [REL-NO-ERROR-HANDLING] HTTP Request has no explicit error-handling path. [Node: Fetch Orders]
+```
+
+Install the command if you prefer repeated local use:
+
+```bash
+pnpm add --global @flowforge-n8n/cli
+flowforge --help
+```
+
+## GitHub Action
+
+Add FlowForge assurance to a repository that stores workflow JSON:
+
+```yaml
+name: FlowForge
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  assurance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: mOHAD44DSFASF/flowforge-n8n@v0.2.0
+        with:
+          path: workflows/
+          fail-on: warning
+          output-format: json
+          report-path: flowforge-results.json
+```
+
+`path` accepts one JSON file, a directory, or a glob. The Action runs the same local analysis findings as the CLI, aggregates the report, and exits non-zero at the selected `fail-on` threshold. See the [standard CI example](.github/examples/flowforge.yml).
+
+## SARIF and GitHub Code Scanning
+
+Generate a SARIF 2.1.0 report from the existing FlowForge findings engine:
+
+```bash
+npx @flowforge-n8n/cli analyze workflow.json \
+  --format sarif \
+  --out flowforge-results.sarif \
+  --fail-on error
+```
+
+SARIF results include rule IDs, severity, messages, rule metadata, workflow artifact locations, and node names where available. FlowForge reports file-level locations because the JSON parser does not retain trustworthy source line offsets.
+
+Standard FlowForge CI fails a job according to your severity policy and can emit JSON. Code Scanning is optional: it uploads SARIF so findings appear in GitHub's Security views and requires `security-events: write`. Copy the [Code Scanning example](.github/examples/flowforge-code-scanning.yml) when you want that integration; basic CLI and Action use do not require Code Scanning.
 
 ---
 
@@ -62,45 +129,6 @@ FlowForge n8n helps automation engineers and Claude Code users turn existing n8n
 | **Diff Command** | Lists added/removed nodes and edited parameters between files. |
 | **Custom Node Generator** | Scaffolds node directories conforming to `n8n-nodes-starter` specs. |
 | **Claude Code Plugin** | Provides slash commands, skills SOP manuals, system agents, and save hooks. |
-
----
-
-## ⚡️ 60-Second CLI Quickstart
-
-Since FlowForge n8n is in local distribution, clone and compile it inside your workspace:
-
-```bash
-# 1. Clone and compile
-git clone https://github.com/mOHAD44DSFASF/flowforge-n8n.git
-cd flowforge-n8n
-pnpm install
-pnpm build
-pnpm flowforge --help
-
-# 2. Generate review-ready workflow scaffold
-pnpm flowforge new "Receive a lead from a webhook, validate it, call a CRM API, notify Slack, and respond with JSON" --out examples/generated/lead
-
-# 3. Validate JSON structure, connections, and bundled catalog semantics
-pnpm flowforge validate examples/generated/lead/lead.json
-
-# 4. Analyze security, reliability, and cost risks
-pnpm flowforge analyze examples/generated/lead/lead.json --json
-
-# 5. Run deterministic regression tests
-pnpm flowforge test "examples/generated/lead/*.flowforge.test.json" --reporter json
-
-# 6. Apply deterministic safe fixes
-pnpm flowforge heal examples/generated/lead/lead.json --dry-run
-
-# 7. Review a workflow revision
-pnpm flowforge review old.json new.json --out flowforge-review.md
-
-# 8. Run offline CI
-FLOWFORGE_OFFLINE=1 pnpm flowforge ci .
-
-# 9. Redact private credentials before sharing
-pnpm flowforge sanitize examples/generated/lead/lead.json
-```
 
 ---
 
@@ -176,6 +204,20 @@ After publishing your repository to GitHub, you can add it to your Claude Code m
 | `score` | Calculate structural metrics score (0-100). | `flowforge score workflows/lead.json` |
 | `diff` | Analyze differences between two versions. | `flowforge diff old.json new.json` |
 | `node-new` | Scaffold custom n8n community node directories. | `flowforge node-new CRMNode` |
+
+---
+
+## Docker
+
+Build the lightweight, non-root CLI image from a reviewed release checkout:
+
+```bash
+docker build -t flowforge-n8n:0.2.0 .
+docker run --rm -v "$PWD:/workspace" flowforge-n8n:0.2.0 \
+  validate /workspace/workflow.json
+```
+
+On PowerShell, use `${PWD}:/workspace` for the volume value. The multi-stage build packs the same npm artifact used for public distribution and installs only its production dependencies in the runtime image. The image contains no credentials and performs standard checks offline.
 
 ---
 

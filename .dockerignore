@@ -1,0 +1,13 @@
+.git
+.github
+.flowforge
+dist
+node_modules
+tests
+tmp
+.env*
+*.tgz
+*.log
+PLAN.md
+PLAN_V2.md
+TASKS.md
