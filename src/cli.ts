@@ -16,6 +16,7 @@ import { executeMcp } from './commands/mcp.js';
 import { executeReview } from './commands/review.js';
 import { executeEval } from './commands/eval.js';
 import { executeCi } from './commands/ci.js';
+import { VERSION } from './version.js';
 
 import { executeNodeNew } from './commands/nodeNew.js';
 
@@ -24,9 +25,9 @@ const program = new Command();
 program
   .name('flowforge')
   .description(
-    'The AI engineering toolkit for generating, validating, testing, documenting, and debugging n8n workflows.'
+    'Local-first validation, static analysis, regression testing, and CI for n8n workflow JSON.'
   )
-  .version('0.2.0');
+  .version(VERSION);
 
 program
   .command('new [description]')
@@ -64,6 +65,8 @@ program
   .command('analyze <file>')
   .description('Deep static analysis for security, reliability, cost, and maintainability')
   .option('--json', 'Output analysis report as JSON')
+  .option('--format <format>', 'Output format: tty, json, or sarif', 'tty')
+  .option('-o, --out <file>', 'Write the report to a file')
   .option(
     '--fail-on <severity>',
     'Exit non-zero when findings at or above severity exist: info, warning, error'

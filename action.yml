@@ -1,0 +1,64 @@
+name: FlowForge n8n Assurance
+description: Validate and analyze n8n workflow JSON with local-first FlowForge checks.
+author: FlowForge contributors
+
+inputs:
+  path:
+    description: Workflow JSON file, directory, or glob to scan.
+    required: false
+    default: workflows/**/*.json
+  fail-on:
+    description: Lowest severity that makes the Action fail (info, warning, or error).
+    required: false
+    default: error
+  offline:
+    description: Keep FlowForge in deterministic offline mode.
+    required: false
+    default: 'true'
+  output-format:
+    description: Aggregated report format (sarif or json).
+    required: false
+    default: sarif
+  report-path:
+    description: Report path relative to the checked-out repository.
+    required: false
+    default: flowforge-results.sarif
+
+outputs:
+  report-path:
+    description: Absolute path of the generated report.
+    value: ${{ steps.scan.outputs.report-path }}
+  files-scanned:
+    description: Number of workflow JSON files scanned.
+    value: ${{ steps.scan.outputs.files-scanned }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+        package-manager-cache: false
+
+    - name: Install FlowForge CLI
+      shell: bash
+      run: |
+        install_dir="$RUNNER_TEMP/flowforge-n8n-action"
+        npm install --prefix "$install_dir" --no-audit --no-fund @flowforge-n8n/cli@0.2.0
+        echo "FLOWFORGE_ACTION_CLI=$install_dir/node_modules/@flowforge-n8n/cli/dist/cli.js" >> "$GITHUB_ENV"
+
+    - name: Scan n8n workflows
+      id: scan
+      shell: bash
+      env:
+        FLOWFORGE_ACTION_PATH: ${{ inputs.path }}
+        FLOWFORGE_ACTION_FAIL_ON: ${{ inputs.fail-on }}
+        FLOWFORGE_ACTION_OFFLINE: ${{ inputs.offline }}
+        FLOWFORGE_ACTION_FORMAT: ${{ inputs.output-format }}
+        FLOWFORGE_ACTION_REPORT: ${{ inputs.report-path }}
+      run: node "$GITHUB_ACTION_PATH/scripts/run-action.mjs"
+
+branding:
+  icon: shield
+  color: purple

@@ -1,0 +1,33 @@
+name: FlowForge Code Scanning
+
+on:
+  pull_request:
+    paths:
+      - 'workflows/**/*.json'
+  push:
+    branches: [main]
+    paths:
+      - 'workflows/**/*.json'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  flowforge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run FlowForge assurance
+        uses: mOHAD44DSFASF/flowforge-n8n@v0.2.0
+        with:
+          path: workflows/**/*.json
+          fail-on: error
+          output-format: sarif
+          report-path: flowforge-results.sarif
+      - name: Upload FlowForge SARIF
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: flowforge-results.sarif
+          category: flowforge-n8n
