@@ -2,7 +2,7 @@
 
 ## Current Status
 
-Release-blocking review completed for v0.2.0. Core milestones are implemented and the final verification suite is green.
+The v0.2.0 implementation is complete and the repository-side public-distribution work is prepared. Current verification results are recorded below; npm trusted-publisher authorization and the final release tag remain owner actions.
 
 ## Milestones
 
@@ -23,7 +23,8 @@ Release-blocking review completed for v0.2.0. Core milestones are implemented an
 - Schemas under `schemas/`.
 - Release, MCP, CI, Git, roadmap, architecture, and audit docs under `docs/`.
 - Tests and fixtures under `tests/`.
-- GitHub workflow under `.github/workflows/flowforge-review.yml`.
+- Reusable Action in `action.yml`, examples under `.github/examples/`, and CI/release workflows under `.github/workflows/`.
+- SARIF reporting under `src/reporting/` and npm/Docker release packaging at the repository root.
 
 ## Decisions Made
 
@@ -60,18 +61,23 @@ Release-blocking review completed for v0.2.0. Core milestones are implemented an
 ## Test Results
 
 - Formatting: passed.
-- Unit tests: 16 files, 53 tests passed.
+- Unit tests: 17 files, 55 tests passed.
 - Typecheck: passed.
 - Lint: passed.
 - Build: passed.
-- CLI smoke: version, validate, test, eval, MCP help, and repo-wide offline CI passed.
+- CLI smoke: version/help, validate, analyze/SARIF, test, eval, MCP help, offline CI, sanitize, payload, heal, and review passed.
 - Catalog updater typecheck: passed.
-- Package dry-run: passed.
+- Package dry-run, required/forbidden content audit, and isolated tarball install: passed.
+- Reusable Action runner: exact path, absolute glob aggregation, report output, and severity failure gate passed.
+- SARIF report: validated against the SARIF 2.1.0 JSON schema.
+- Dockerfile: static lint passed; image build was not run because the installed Docker daemon was unavailable.
 
 ## Known Blockers
 
-- None.
+- External: the npm package owner must authorize `release.yml` as the trusted publisher (or securely perform the initial package publication if npm requires the package to exist first).
+- External: create `v0.2.0` and publish the GitHub release only after this release-readiness work is reviewed and merged.
+- Environment: Docker runtime verification remains to be run on a host with an active Linux Docker daemon.
 
 ## Next Action
 
-No pending release-blocking action.
+Review and merge the release-readiness pull request, complete the npm owner setup in `docs/RELEASING.md`, and then create the `v0.2.0` tag.

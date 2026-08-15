@@ -82,9 +82,17 @@ Run the full static analysis engine and return normalized findings.
 *   **Syntax:** `flowforge analyze <file> [options]`
 *   **Options:**
     *   `--json`: Outputs `{ findings, summary }`.
+    *   `--format <format>`: Selects `tty`, `json`, or SARIF 2.1.0 output.
+    *   `-o, --out <file>`: Writes JSON or SARIF output to a file.
     *   `--fail-on <severity>`: Exits non-zero when findings at or above the threshold exist.
     *   `--severity <severity>`: Filters output by minimum severity.
 *   **Rule families:** reliability (`REL-*`), security (`SEC-*`), cost (`COST-*`), and maintainability (`MNT-*`).
+
+```bash
+flowforge analyze workflow.json --format sarif --out flowforge-results.sarif
+```
+
+SARIF uses file-level artifact locations and logical n8n node names when present. It does not invent source line numbers that the workflow parser cannot reliably recover.
 
 ---
 

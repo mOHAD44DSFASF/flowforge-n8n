@@ -14,13 +14,14 @@ This document outlines the milestones and roadmap directions for FlowForge n8n.
 
 ---
 
-### v0.2.0 - Assurance Layer (Current)
+### v0.2.0 - Assurance Layer
 *   [x] Bundled catalog semantic validation.
 *   [x] Static analysis engine and fail gates.
 *   [x] Regression tests with mocks and snapshots.
 *   [x] Deterministic self-healing.
 *   [x] MCP server.
 *   [x] Semantic review, eval replay, and offline CI.
+*   [x] SARIF, reusable GitHub Action, npm release pipeline, and Docker packaging.
 
 ---
 

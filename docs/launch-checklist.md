@@ -37,3 +37,18 @@ This checklist details the steps performed to audit the repository before the pu
 - [x] 20 templates folder fully populated in the repository.
 - [x] No credentials or API keys present in source code.
 - [x] `.gitignore` and `.npmignore` files set correctly.
+
+---
+
+## 4. Public Distribution Readiness
+
+- [x] npm metadata and public package allowlist audited.
+- [x] Packed tarball installed and exercised outside the repository checkout.
+- [x] Tag-only npm trusted-publishing workflow with version consistency checks prepared.
+- [x] Reusable root GitHub Action tested with file/glob inputs and severity gates.
+- [x] SARIF 2.1.0 output schema-validated and Code Scanning example added.
+- [x] Dockerfile statically linted and non-root runtime design reviewed.
+- [x] Private GitHub vulnerability reporting enabled.
+- [ ] npm package owner performs the first public publication and trusted-publisher setup.
+- [ ] Docker image runtime test on a host with an active Linux Docker daemon.
+- [ ] Reviewed `v0.2.0` tag and GitHub release publication.

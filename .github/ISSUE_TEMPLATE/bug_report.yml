@@ -5,7 +5,27 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please verify that the bug is reproducible with local mock files and doesn't contain private credentials data.
+        Please reproduce with local mock files when possible. Do not include credentials or private workflow data. Report security vulnerabilities privately under SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: FlowForge version
+      description: Output of `flowforge --version`.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Docker
+        - GitHub Actions
+    validations:
+      required: true
   - type: textarea
     id: describe
     attributes:
@@ -27,3 +47,11 @@ body:
       placeholder: What you expected to see.
     validations:
       required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized output
+      description: Paste relevant output after removing tokens, URLs, and private payloads.
+      render: shell
+    validations:
+      required: false
